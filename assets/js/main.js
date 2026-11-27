@@ -303,6 +303,49 @@
     kick();
   }
 
+  /* ------------------------------------------------------------------
+     Timeline: arrow buttons and drag to scroll
+     ------------------------------------------------------------------ */
+  var tl = document.querySelector('.tl-scroll');
+  if (tl) {
+    var prev = document.querySelector('.tl-prev'), next = document.querySelector('.tl-next');
+    var updateNav = function () {
+      if (!prev || !next) return;
+      prev.disabled = tl.scrollLeft < 4;
+      next.disabled = tl.scrollLeft > tl.scrollWidth - tl.clientWidth - 4;
+    };
+    var by = function (dir) { tl.scrollBy({ left: dir * Math.max(352, tl.clientWidth * 0.6), behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    if (prev) prev.addEventListener('click', function () { by(-1); });
+    if (next) next.addEventListener('click', function () { by(1); });
+    tl.addEventListener('scroll', updateNav, { passive: true });
+    window.addEventListener('resize', updateNav);
+    updateNav();
+    var detail = document.querySelector('.tl-detail');
+    var items = Array.prototype.slice.call(tl.querySelectorAll('.tl-item'));
+    var show = function (li) {
+      if (!detail || !li) return;
+      items.forEach(function (x) { x.classList.toggle('on', x === li); });
+      detail.classList.toggle('u', li.classList.contains('u'));
+      detail.innerHTML = '<span class="when">' + li.querySelector('.tl-mark b').textContent + ' · ' + li.querySelector('.tl-tag').textContent +
+        '</span><b>' + li.querySelector('h3').innerHTML + '.</b> ' + li.querySelector('p').innerHTML;
+    };
+    items.forEach(function (li) {
+      li.addEventListener('mouseenter', function () { show(li); });
+      li.querySelector('.tl-card').addEventListener('focus', function () { show(li); });
+      li.addEventListener('click', function () { show(li); });
+    });
+    show(items[items.length - 1]);
+    var down = false, x0 = 0, s0 = 0, moved = false;
+    tl.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = tl.scrollLeft; });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (Math.abs(e.clientX - x0) > 4) { moved = true; tl.classList.add('dragging'); }
+      tl.scrollLeft = s0 - (e.clientX - x0);
+    });
+    window.addEventListener('pointerup', function () { down = false; tl.classList.remove('dragging'); });
+    tl.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
+
   /* Year in footer */
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
