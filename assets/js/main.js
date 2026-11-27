@@ -182,8 +182,8 @@
     function r(a, b) { return a + rnd() * (b - a); }
 
     var COL = [
-      { core: 'rgba(206, 62, 146, A)', glow: 'rgba(255, 140, 205, A)' },
-      { core: 'rgba(230, 168, 42, A)', glow: 'rgba(255, 218, 120, A)' }
+      { core: 'rgba(226, 78, 160, A)', glow: 'rgba(255, 170, 220, A)' },
+      { core: 'rgba(240, 180, 60, A)', glow: 'rgba(255, 228, 150, A)' }
     ];
     function col(kind, part, a) { return COL[kind][part].replace('A', a.toFixed(3)); }
 

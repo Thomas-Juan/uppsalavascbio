@@ -5,10 +5,10 @@
   --ink: #0d1b2e;
   --ink-2: #14263f;
   --ink-3: #1d3352;
-  --paper: #faf8f4;
-  --white: #ffffff;
-  --tint: #f2efe8;
-  --line: #e3ded3;
+  --paper: #f8f2e6;
+  --white: #fffdf9;
+  --tint: #f0e7d6;
+  --line: #e0d6c2;
   --line-dark: rgba(255, 255, 255, 0.12);
   --text: #1a2333;
   --muted: #5a6474;
@@ -20,8 +20,8 @@
   --lymph-deep: #8a5d00;
   --lymph-soft: #fbf1dc;
   --gold: #c9a24a;
-  --violet: #5b5bd6;
-  --violet-soft: #ebebfb;
+  --violet: #6a5acd;
+  --violet-soft: #ece8fb;
   --amber: #148f84;
   --amber-soft: #e0f3f1;
 
@@ -35,6 +35,11 @@
   --shadow: 0 1px 2px rgba(13, 27, 46, 0.06), 0 8px 24px -12px rgba(13, 27, 46, 0.18);
   --shadow-lg: 0 2px 4px rgba(13, 27, 46, 0.06), 0 24px 48px -20px rgba(13, 27, 46, 0.35);
   --head-h: 68px;
+  --night: #0a0f26;
+  --indigo: #151646;
+  --lavender: #c3b5ec;
+  --sky: #7fd0c8;
+  --edge: 1.5px solid var(--ink);
 }
 
 [hidden] { display: none !important; }
@@ -424,4 +429,79 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 @media (max-width: 700px) {
   #network { opacity: .45; }
   .brand-sub { display: none; }
+}
+
+
+/* ==================================================================
+   Moebius pass: a dusk sky over Uppsala, ligne claire outlines, flat colour.
+   ================================================================== */
+
+/* Hero: night to dusk, low sun, skyline in line art */
+.hero {
+  padding: 0;
+  background: var(--night);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0 0 45% 0; opacity: .75; pointer-events: none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 27% 64%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 41% 15%, #ffe9c4 50%, transparent 52%), radial-gradient(1px 1px at 55% 48%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 68% 28%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 79% 70%, #ffd9ec 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 88% 12%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 95% 52%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 6% 78%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 34% 38%, #fff 50%, transparent 52%);
+}
+.hero-sky {
+  position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(180deg, var(--night) 0%, var(--indigo) 42%, #3b2470 66%, #93407f 82%, #e88c6c 93%, #f6c58f 100%);
+  padding: calc(var(--head-h) + clamp(40px, 8vh, 96px)) 0 calc(max(120px, 13.9vw) + 8px);
+}
+.horizon { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: max(120px, 13.9vw); display: block; }
+.figures { margin-top: 0; background: var(--night); border-top: 1.5px solid #f0c39a; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hero .lead { color: #d5d8ea; }
+.btn-primary { border: 1.5px solid var(--ink); }
+.hero .btn-primary { border-color: transparent; }
+
+/* Ligne claire: one ink line around every object, flat lavender shadow on hover */
+.theme, .group, .pub, .news-item, .pillar, .join-card, .contact-card, .filter button, .approaches span, .btn-line {
+  border: var(--edge);
+}
+.theme, .group, .news-item, a.pub { box-shadow: none; transition: transform .2s ease, box-shadow .2s ease; }
+.theme:hover, .group:hover, .news-item:hover, a.pub:hover {
+  transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--lavender); border-color: var(--ink);
+}
+.theme::before { height: 6px; border-bottom: var(--edge); }
+.theme-icon { border: var(--edge); border-radius: 12px; }
+.group-banner, .news-img { border-bottom: var(--edge); }
+.group-banner.contain { border-bottom: var(--edge); }
+.group-avatar { border: 3px solid var(--white); box-shadow: 0 0 0 1.5px var(--ink); }
+.pub-year { border-radius: 6px; }
+.news-tag, .d-kw span { border: 1px solid currentColor; }
+.collage img { border: var(--edge); box-shadow: 8px 8px 0 var(--lavender); }
+.glance { border: var(--edge); background: linear-gradient(180deg, var(--night), var(--indigo)); box-shadow: 8px 8px 0 var(--lavender); }
+.glance::after { background: radial-gradient(circle, rgba(232, 140, 108, .55), transparent 70%); }
+.filter button[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--lavender); }
+.strength { border-top: 2px solid var(--ink); }
+dialog#group-dialog { border: var(--edge); box-shadow: 10px 10px 0 rgba(195, 181, 236, .9); }
+.d-head img, .d-head .initials { border: var(--edge); }
+
+/* Night bands share the hero sky */
+.band.dark { background: linear-gradient(180deg, var(--night), var(--indigo)); }
+.infra { border: 1.5px solid #f0c39a; background: rgba(240, 195, 154, .35); }
+.infra-item { background: #0d1233; }
+.site-footer { background: var(--night); border-top: 1.5px solid #f0c39a; }
+
+/* Recognition ledger */
+.ledger { margin-top: clamp(40px, 6vw, 64px); border: var(--edge); border-radius: var(--r); background: var(--paper); box-shadow: 8px 8px 0 var(--lavender); overflow: hidden; }
+.ledger h3 { margin: 0; padding: 14px 24px; background: var(--ink); color: #fff; font: 600 0.8rem/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.ledger dl { margin: 0; }
+.ledger dl > div { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 6px 28px; padding: 14px 24px; border-top: 1px solid var(--line); }
+.ledger dl > div:first-child { border-top: 0; }
+.ledger dt { font-family: var(--font-head); font-weight: 600; color: var(--ink); }
+.ledger dd { margin: 0; color: var(--text); font-size: 0.96rem; }
+@media (max-width: 700px) {
+  .ledger dl > div { grid-template-columns: 1fr; }
+  .collage img, .glance, .ledger { box-shadow: 5px 5px 0 var(--lavender); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme:hover, .group:hover, .news-item:hover, a.pub:hover { transform: none; }
 }
