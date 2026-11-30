@@ -527,6 +527,112 @@
   })();
 
   /* ------------------------------------------------------------------
+     Speakers map: zoom buttons in the corner, drag to pan when zoomed in
+     ------------------------------------------------------------------ */
+  (function () {
+    var fig = document.querySelector('.spk-map');
+    var svg = fig && fig.querySelector(':scope > svg');
+    var zin = fig && fig.querySelector('.spk-zoom [data-z="in"]');
+    var zout = fig && fig.querySelector('.spk-zoom [data-z="out"]');
+    var zreset = fig && fig.querySelector('.spk-zoom [data-z="reset"]');
+    if (!svg || !zin || !zout || !zreset) return;
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+    var MAX = 8, STEP = 1.7;
+    var z = 1, cx = W / 2, cy = H / 2, anim = 0;
+
+    function apply() {
+      var w = W / z, h = H / z;
+      cx = Math.max(w / 2, Math.min(W - w / 2, cx));
+      cy = Math.max(h / 2, Math.min(H - h / 2, cy));
+      svg.setAttribute('viewBox', (cx - w / 2).toFixed(2) + ' ' + (cy - h / 2).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2));
+      svg.style.setProperty('--inv', (1 / z).toFixed(4));
+      svg.classList.toggle('zoomed', z > 1.001);
+      zin.disabled = z >= MAX - 0.001;
+      zout.disabled = zreset.disabled = z <= 1.001;
+    }
+    function go(nz, ncx, ncy) {
+      nz = Math.max(1, Math.min(MAX, nz));
+      if (anim) window.cancelAnimationFrame(anim);
+      if (reduceMotion) { z = nz; cx = ncx; cy = ncy; apply(); return; }
+      var z0 = z, x0 = cx, y0 = cy, t0 = performance.now();
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / 220), e = 1 - Math.pow(1 - k, 3);
+        z = z0 + (nz - z0) * e; cx = x0 + (ncx - x0) * e; cy = y0 + (ncy - y0) * e;
+        apply();
+        if (k < 1) anim = window.requestAnimationFrame(step); else anim = 0;
+      })(t0);
+    }
+    // "+" zooms towards the selected city, or from the whole map towards Uppsala; later steps keep the view
+    zin.addEventListener('click', function () {
+      var on = svg.querySelector('.spk-city.on circle.dot'), home = svg.querySelector('.spk-home circle');
+      var t = on || (z <= 1.001 ? home : null);
+      go(z * STEP, t ? parseFloat(t.getAttribute('cx')) : cx, t ? parseFloat(t.getAttribute('cy')) : cy);
+    });
+    svg.addEventListener('dblclick', function (e) {
+      if (e.target.closest('.spk-city')) return;
+      var r = svg.getBoundingClientRect(), w = W / z, h = H / z;
+      go(z * STEP, cx - w / 2 + (e.clientX - r.left) / r.width * w, cy - h / 2 + (e.clientY - r.top) / r.height * h);
+    });
+    zout.addEventListener('click', function () { var nz = Math.max(1, z / STEP); go(nz, nz === 1 ? W / 2 : cx, nz === 1 ? H / 2 : cy); });
+    zreset.addEventListener('click', function () { go(1, W / 2, H / 2); });
+
+    // Drag to pan while zoomed in (a drag that starts on a dot is left to the dot)
+    var drag = null;
+    svg.addEventListener('pointerdown', function (e) {
+      if (z <= 1.001 || e.target.closest('.spk-city')) return;
+      drag = { x: e.clientX, y: e.clientY, cx: cx, cy: cy };
+      svg.setPointerCapture(e.pointerId);
+      svg.classList.add('dragging');
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var r = svg.getBoundingClientRect(), s = (W / z) / r.width;
+      cx = drag.cx - (e.clientX - drag.x) * s;
+      cy = drag.cy - (e.clientY - drag.y) * s;
+      apply();
+    });
+    var end = function () { drag = null; svg.classList.remove('dragging'); };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    apply();
+  })();
+
+  /* ------------------------------------------------------------------
+     Invited speakers list: a dropdown per year and a search box
+     ------------------------------------------------------------------ */
+  (function () {
+    var box = document.querySelector('.spk-all');
+    var q = box && box.querySelector('#spk-q');
+    if (!q) return;
+    var years = Array.prototype.slice.call(box.querySelectorAll('.spk-yr'));
+    var items = Array.prototype.slice.call(box.querySelectorAll('li[data-year]'));
+    var count = box.querySelector('.count'), empty = box.querySelector('.spk-empty');
+    var plain = function (t) { return t.normalize ? t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : t.toLowerCase(); };
+    var text = items.map(function (li) { return plain(li.textContent + ' ' + li.getAttribute('data-year')); });
+    var rest = years.map(function (y) { return y.open; });
+    var timer = 0;
+    function apply() {
+      var terms = plain(q.value).split(/\s+/).filter(Boolean), n = 0;
+      items.forEach(function (li, i) {
+        var show = terms.every(function (t) { return text[i].indexOf(t) > -1; });
+        li.hidden = !show;
+        if (show) n++;
+      });
+      years.forEach(function (y, i) {
+        var any = y.querySelector('li:not([hidden])');
+        y.hidden = !any;
+        // while searching, every year with a match opens; clearing the search restores the default
+        y.open = terms.length ? !!any : rest[i];
+        var s = y.querySelector('summary small');
+        if (s) s.textContent = '(' + y.querySelectorAll('li:not([hidden])').length + ')';
+      });
+      if (count) count.textContent = n + (n === 1 ? ' visit' : ' visits');
+      if (empty) empty.hidden = n > 0;
+    }
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(apply, 120); });
+  })();
+
+  /* ------------------------------------------------------------------
      Publications dropdown: the list is fetched when the dropdown is first
      opened, then searched and filtered by group in the page
      ------------------------------------------------------------------ */

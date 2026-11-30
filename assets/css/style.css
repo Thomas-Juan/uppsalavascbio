@@ -575,7 +575,7 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .spk-head p { margin: 0; color: var(--muted); }
 .spk-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(16px, 2.5vw, 28px); align-items: stretch; }
 .spk-map { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: clamp(8px, 1.5vw, 16px); }
-.spk-map svg { display: block; width: 100%; height: auto; }
+.spk-map > svg { display: block; width: 100%; height: auto; }
 .spk-land { fill: #e3ded2; }
 .spk-arc { fill: none; stroke: var(--blood); stroke-opacity: 0.22; stroke-width: 0.8; }
 .spk-city { cursor: pointer; outline: none; }
@@ -640,3 +640,41 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .pubs-empty { margin: 18px 0 0; color: var(--muted); font-size: 0.92rem; }
 .pubs-empty[hidden], .pubs-body [hidden] { display: none; }
 @media (max-width: 700px) { .pubs-tools .count { margin-left: 0; width: 100%; } }
+
+/* Speakers map: zoom buttons in the top-right corner; markers keep their size on screen when zoomed */
+.spk-map { position: relative; }
+.spk-zoom { position: absolute; top: clamp(14px, 2vw, 22px); right: clamp(14px, 2vw, 22px); z-index: 2; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgba(13, 27, 46, 0.12); overflow: hidden; }
+.spk-zoom button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; transition: background .15s; }
+.spk-zoom button + button { border-top: 1px solid var(--line); }
+.spk-zoom button:hover:not(:disabled) { background: var(--tint); }
+.spk-zoom button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.spk-zoom button:disabled { color: #b4b9c2; cursor: default; }
+.spk-zoom svg { width: 16px; height: 16px; }
+.spk-map > svg.zoomed { cursor: grab; touch-action: none; }
+.spk-map > svg.zoomed.dragging { cursor: grabbing; }
+.spk-map > svg { --inv: 1; }
+.spk-arc { vector-effect: non-scaling-stroke; }
+.spk-city { transform-box: fill-box; transform-origin: center; transform: scale(var(--inv)); }
+.spk-home circle { transform-box: fill-box; transform-origin: center; transform: scale(var(--inv)); }
+.spk-home text { transform-box: fill-box; transform-origin: 0 100%; transform: scale(var(--inv)); }
+.spk-city circle.dot, .spk-city circle.halo { vector-effect: none; }
+
+/* Speakers list: a dropdown per year, and a search box */
+.spk-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 16px 0 6px; }
+.spk-tools label { font-size: 0.86rem; color: var(--muted); }
+.spk-tools input[type="search"] { font: inherit; font-size: 0.9rem; flex: 1 1 260px; min-width: 0; max-width: 440px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.spk-tools input[type="search"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.spk-tools .count { margin-left: auto; font-size: 0.86rem; color: var(--muted); }
+.spk-empty { margin: 16px 0 0; color: var(--muted); font-size: 0.92rem; }
+.spk-body [hidden] { display: none; }
+.spk-yr { border-top: 1px solid var(--line); }
+.spk-yr:first-of-type { margin-top: 8px; }
+.spk-yr > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 2px; font: 600 0.92rem var(--font-head); color: var(--blood); letter-spacing: 0.04em; }
+.spk-yr > summary::-webkit-details-marker { display: none; }
+.spk-yr > summary small { font: 400 0.84rem var(--font-body); color: var(--muted); letter-spacing: 0; }
+.spk-yr > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--blood); border-bottom: 2px solid var(--blood); transform: rotate(45deg); transition: transform .2s; }
+.spk-yr[open] > summary::after { transform: rotate(-135deg); }
+.spk-yr > summary:hover { color: var(--blood-deep); }
+.spk-yr > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
+.spk-yr > ul { padding-bottom: 12px; }
+@media (max-width: 700px) { .spk-tools .count { margin-left: 0; width: 100%; } }
