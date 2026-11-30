@@ -700,6 +700,43 @@
     if (box.open) load();
   })();
 
+  /* ------------------------------------------------------------------
+     Downloads: say what is about to be downloaded and wait for a second click.
+     Without JavaScript the buttons are ordinary links and download directly.
+     ------------------------------------------------------------------ */
+  (function () {
+    var dlg = document.getElementById('download-dialog');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    var target = null;
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-download]'), function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        target = link;
+        var size = link.getAttribute('data-size');
+        // data-from names the source; an empty value leaves it out (files on this site)
+        var from = link.getAttribute('data-from');
+        document.getElementById('download-file').textContent =
+          link.getAttribute('data-download') + (size ? ' (' + size + ')' : '') + ' will be downloaded' + (from ? ' from ' + from : '') + '.';
+        var note = document.getElementById('download-note');
+        note.textContent = link.getAttribute('data-note') || '';
+        note.hidden = !note.textContent;
+        dlg.showModal();
+      });
+    });
+    document.getElementById('download-go').addEventListener('click', function () {
+      dlg.close();
+      if (target) {
+        // keep the download attribute, so a PDF is saved rather than opened in the browser
+        var a = document.createElement('a');
+        a.href = target.href; a.download = target.getAttribute('download') || '';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      target = null;
+    });
+    document.getElementById('download-cancel').addEventListener('click', function () { target = null; dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) { target = null; dlg.close(); } });
+  })();
+
   /* Year in footer */
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();

@@ -380,6 +380,7 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .join-card .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--blood); }
 .join-card:nth-child(2) .dot { background: var(--lymph); }
 .join-card:nth-child(3) .dot { background: var(--violet); }
+.join-card:nth-child(4) .dot { background: var(--amber); }
 .join-card h3 { font-size: 1.02rem; margin-bottom: 2px; }
 .join-card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
 @media (max-width: 900px) { .join { grid-template-columns: 1fr; } }
@@ -692,19 +693,18 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .spk-next .when { color: var(--ink); font-weight: 600; margin-top: 8px; }
 .spk-next .what { color: var(--text); font-style: italic; margin-top: 8px; }
 
-/* Career forms (Training and careers) */
-.forms { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(32px, 5vw, 56px); border-top: 1px solid var(--line); }
-.forms-head { max-width: 52em; margin-bottom: clamp(20px, 3vw, 32px); }
-.forms-head h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); margin: 4px 0 8px; }
-.forms-head p { margin: 0; color: var(--muted); }
-.forms-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.form-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
-.form-card h4 { font-size: 1.02rem; margin: 0; }
-.form-card p { margin: 0; font-size: 0.92rem; color: var(--muted); flex: 1; }
+/* Career forms: a button in the card of each career stage, one shared note under the cards */
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
 .form-actions .btn { padding: 9px 16px; font-size: 0.88rem; }
-.form-actions .btn small { font: 400 0.78rem var(--font-body); color: var(--muted); }
 .form-sub { font-size: 0.86rem; color: var(--muted); text-underline-offset: 3px; }
 .form-sub:hover { color: var(--blood-deep); }
-.forms-note { margin: 16px 0 0; max-width: 62em; font-size: 0.88rem; color: var(--muted); }
-@media (max-width: 900px) { .forms-grid { grid-template-columns: 1fr; } }
+.forms-note { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
+
+/* The notice shown before a download starts */
+dialog#download-dialog { margin: auto; width: min(92vw, 440px); padding: 26px 28px 24px; border: 0; border-radius: 18px; background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); }
+dialog#download-dialog::backdrop { background: rgba(8, 16, 30, 0.6); backdrop-filter: blur(3px); }
+#download-dialog h3 { font-size: 1.2rem; margin: 0 0 8px; }
+#download-dialog p { margin: 0; font-size: 0.95rem; }
+#download-dialog .notice-note { margin-top: 8px; font-size: 0.88rem; color: var(--muted); }
+#download-dialog .notice-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+#download-dialog .btn { padding: 10px 18px; font-size: 0.9rem; }
