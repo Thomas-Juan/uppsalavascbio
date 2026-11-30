@@ -576,6 +576,22 @@
     zout.addEventListener('click', function () { var nz = Math.max(1, z / STEP); go(nz, nz === 1 ? W / 2 : cx, nz === 1 ? H / 2 : cy); });
     zreset.addEventListener('click', function () { go(1, W / 2, H / 2); });
 
+    // Scroll to zoom, anchored at the pointer. Fully zoomed out, scrolling down is left to the page so it never gets stuck here.
+    svg.addEventListener('wheel', function (e) {
+      var d = e.deltaY;
+      if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= 400;
+      if (!d || (d > 0 && z <= 1.001)) return;
+      e.preventDefault();
+      if (anim) { window.cancelAnimationFrame(anim); anim = 0; }
+      var nz = Math.max(1, Math.min(MAX, z * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0018))));
+      var r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      var w = W / z, h = H / z, px = cx - w / 2 + fx * w, py = cy - h / 2 + fy * h;
+      var w2 = W / nz, h2 = H / nz;
+      z = nz; cx = px - fx * w2 + w2 / 2; cy = py - fy * h2 + h2 / 2;
+      if (z <= 1.001) { z = 1; cx = W / 2; cy = H / 2; }
+      apply();
+    }, { passive: false });
+
     // Drag to pan while zoomed in (a drag that starts on a dot is left to the dot)
     var drag = null;
     svg.addEventListener('pointerdown', function (e) {

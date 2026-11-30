@@ -678,3 +678,13 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .spk-yr > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
 .spk-yr > ul { padding-bottom: 12px; }
 @media (max-width: 700px) { .spk-tools .count { margin-left: 0; width: 100%; } }
+
+/* Next seminar card, above the map */
+.spk-next { background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--blood); border-radius: var(--r); padding: 16px 20px 18px; margin: 0 0 clamp(16px, 2.5vw, 24px); max-width: 52em; }
+.spk-next .tag { display: inline-block; font: 700 0.68rem var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--blood-deep); background: var(--blood-soft); padding: 3px 9px; border-radius: 999px; }
+.spk-next h4 { margin: 10px 0 0; font-size: 1.2rem; }
+.spk-next h4 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.spk-next h4 a:hover { color: var(--blood-deep); }
+.spk-next p { margin: 2px 0 0; font-size: 0.94rem; color: var(--muted); }
+.spk-next .when { color: var(--ink); font-weight: 600; margin-top: 8px; }
+.spk-next .what { color: var(--text); font-style: italic; margin-top: 8px; }
