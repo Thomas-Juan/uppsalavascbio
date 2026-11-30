@@ -6,10 +6,10 @@
   'use strict';
 
   var BOOST = 3.4;      // wheel multiplier in the middle of a gap
-  var SLOW = 0.32;      // multiplier right where a section's content starts (arrival)
-  var ARRIVE = 380;     // px of content over which the speed climbs back from SLOW to 1x
+  var SLOW = 0.1;       // multiplier right where a section's content starts (arrival)
+  var ARRIVE = 560;     // px of content over which the speed climbs back from SLOW to 1x
   var RAMP_OUT = 70;    // px after leaving a section's content to reach full gap speed
-  var RAMP_IN = 260;    // px before the next section over which the gap speed brakes to SLOW
+  var RAMP_IN = 340;    // px before the next section over which the gap speed brakes to SLOW
   var TAU = 85;         // ms, smoothing time constant of the glide
   var FOCUS = 0.55;     // the speed is judged at this fraction of the viewport height
 
