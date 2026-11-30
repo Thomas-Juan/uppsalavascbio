@@ -374,8 +374,7 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 @media (max-width: 900px) { .strengths { grid-template-columns: 1fr; } }
 
 /* Join */
-.join { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
-.join-cards { display: grid; gap: 12px; }
+.join-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .join-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
 .join-card .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--blood); }
 .join-card:nth-child(2) .dot { background: var(--lymph); }
@@ -383,7 +382,7 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .join-card:nth-child(4) .dot { background: var(--amber); }
 .join-card h3 { font-size: 1.02rem; margin-bottom: 2px; }
 .join-card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
-@media (max-width: 900px) { .join { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .join-cards { grid-template-columns: 1fr; } }
 
 /* Contact */
 .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -693,13 +692,19 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .spk-next .when { color: var(--ink); font-weight: 600; margin-top: 8px; }
 .spk-next .what { color: var(--text); font-style: italic; margin-top: 8px; }
 
-/* Career forms: a button in the card of each career stage, one shared note under the cards */
-.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+/* Career forms: a button in the card of each career stage, the details in a dropdown below the cards */
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
 .form-actions .btn { padding: 9px 16px; font-size: 0.88rem; }
-.form-sub { font-size: 0.86rem; color: var(--muted); text-underline-offset: 3px; }
-.form-sub:hover { color: var(--blood-deep); }
-.forms-note { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
-
+.form-for { font-size: 0.82rem; color: var(--muted); }
+.forms-more { margin-top: 20px; border-top: 1px solid var(--line); }
+.forms-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 2px; font: 600 0.92rem var(--font-head); color: var(--blood); letter-spacing: 0.04em; }
+.forms-more > summary::-webkit-details-marker { display: none; }
+.forms-more > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--blood); border-bottom: 2px solid var(--blood); transform: rotate(45deg); transition: transform .2s; }
+.forms-more[open] > summary::after { transform: rotate(-135deg); }
+.forms-more > summary:hover { color: var(--blood-deep); }
+.forms-more > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
+.forms-more > div { max-width: 62em; padding: 0 2px 8px; font-size: 0.92rem; color: var(--muted); }
+.forms-more p { margin: 0 0 10px; }
 /* The notice shown before a download starts */
 dialog#download-dialog { margin: auto; width: min(92vw, 440px); padding: 26px 28px 24px; border: 0; border-radius: 18px; background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); }
 dialog#download-dialog::backdrop { background: rgba(8, 16, 30, 0.6); backdrop-filter: blur(3px); }
