@@ -557,6 +557,9 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
    (initials where a leader has no photo yet, as on the group cards). */
 .news-img.teams { display: grid; gap: 2px; background: #fff; }
 .news-img.teams.n1 { grid-template-columns: 1fr; }
+/* A single portrait stays at its natural size (a square in the middle of the tile) instead of being enlarged to fill it */
+.news-img.teams.n1 { background: var(--tint); }
+.news-img.teams.n1 figure:not(.ini) { justify-self: center; width: 56.25%; }
 .news-img.teams.n2 { grid-template-columns: 1fr 1fr; }
 .news-img.teams.n3 { grid-template-columns: 1fr 1fr 1fr; }
 .news-img.teams.n4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
