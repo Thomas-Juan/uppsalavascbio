@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261128g">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261130d">
 
   <script type="application/ld+json">
   {
@@ -143,7 +143,7 @@
         </aside>
       </div>
       <figure class="w collage reveal">
-        <img src="assets/img/research/collage.webp" alt="Collage of microscopy images from the programme: tumour vessels, zebrafish lymphatics, a mouse embryo, retinal vessels, endothelial cells and a vascular organoid" width="1500" height="500" loading="lazy">
+        <img src="assets/img/research/collage.webp?v=20261130a" alt="Collage of microscopy images from the programme: tumour vessels, zebrafish lymphatics, a mouse embryo, retinal vessels, endothelial cells and a vascular organoid" width="1500" height="500" loading="lazy">
         <figcaption>Blood and lymphatic vessels imaged in the programme's laboratories, from zebrafish and mouse embryos to tumours and organoids.</figcaption>
       </figure>
     </section>
@@ -156,11 +156,14 @@
         <div class="tl-head reveal">
           <div class="section-head">
             <span class="eyebrow">Timeline</span>
-            <h2 id="timeline-title">Four decades of vascular biology</h2>
+            <h2 id="timeline-title">Vascular biology from antiquity to today</h2>
             <p>Landmarks of the field and the part played by Uppsala. Hover or tap an event for details.</p>
           </div>
           <div class="tl-tools">
-            <div class="tl-legend"><span class="u"><i></i>Uppsala and programme researchers</span><span><i></i>The field</span></div>
+            <div class="tl-legend" role="group" aria-label="Show events">
+              <button type="button" class="u" data-tl="u" aria-pressed="true"><i></i>Uppsala and programme researchers</button>
+              <button type="button" data-tl="f" aria-pressed="true"><i></i>The field</button>
+            </div>
             <div class="tl-nav">
               <button class="tl-prev" type="button" aria-label="Earlier events"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
               <button class="tl-next" type="button" aria-label="Later events"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
@@ -170,9 +173,81 @@
       </div>
       <div class="tl-scroll" tabindex="0" role="region" aria-label="Timeline of vascular biology, scrollable">
         <ol class="tl">
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>The Ebers Papyrus describes heart and vessels</h3><p>An Egyptian medical papyrus describes the heart as the centre of the blood supply, with vessels running to every part of the body. <a href="https://www.britannica.com/topic/Ebers-papyrus" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>c. 1550 BC</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Alexandria</span><h3>Herophilus measures the pulse</h3><p>Herophilus dissects the human body in Alexandria and times the pulse with a water clock. <a href="https://www.britannica.com/biography/Herophilus" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>c. 300 BC</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Alexandria</span><h3>Erasistratus describes the heart valves</h3><p>Erasistratus of Ceos describes the valves of the heart, though he believes the arteries carry air rather than blood. <a href="https://www.britannica.com/biography/Erasistratus-of-Ceos" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>c. 250 BC</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Rome</span><h3>Galen shows that arteries carry blood</h3><p>Galen shows that arteries contain blood, not air, but does not recognise that blood circulates. <a href="https://www.britannica.com/biography/Galen" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>2nd c. AD</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Damascus and Cairo</span><h3>Ibn al-Nafis describes the pulmonary circulation</h3><p>In his commentary on Avicenna’s Canon, Ibn al-Nafis states that blood passes from the right to the left ventricle through the lungs, not through the septum. <a href="https://www.nlm.nih.gov/hmd/arabic/E8.html" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>13th c.</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Padua</span><h3>Fabricius describes the valves of the veins</h3><p>Hieronymus Fabricius publishes De venarum ostiolis, the fullest early description of venous valves, later key to his pupil William Harvey. <a href="https://www.britannica.com/topic/De-Venarum-Ostiolis" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1603</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Aselli finds the lacteals</h3><p>Gaspare Aselli sees milky lymph vessels in the gut of a well-fed dog; his account is published after his death, in 1627. <a href="https://www.britannica.com/biography/Gaspare-Aselli" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1622</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · London</span><h3>Harvey describes the circulation of the blood</h3><p>In De motu cordis, William Harvey shows that the heart pumps the blood round a closed circuit of arteries and veins. <a href="https://www.britannica.com/biography/William-Harvey" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1628</b></div>
+          </li>
           <li class="tl-item u">
             <div class="tl-card" tabindex="0"><span class="tl-tag">Uppsala</span><h3>Olof Rudbeck demonstrates the lymphatic vessels</h3><p>Rudbeck showed the lymphatic vessels to Queen Christina in Uppsala in 1652 and published in 1653, among the first descriptions of the lymphatic system. <a href="https://www.uu.se/en/campus/rudbeck-laboratory/about-us" target="_blank" rel="noopener">Source</a></p></div>
             <div class="tl-mark"><i></i><b>1652</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field · Bologna</span><h3>Malpighi sees the capillaries</h3><p>Looking at frog lungs through a microscope, Marcello Malpighi sees the capillaries that link arteries to veins, the link Harvey had to assume. <a href="https://www.britannica.com/science/How-did-Marcello-Malpighi-demonstrate-the-existence-of-capillaries" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1661</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Blood pressure is measured for the first time</h3><p>Stephen Hales inserts a tube into the artery of a horse and watches the blood rise about eight feet, reported in his Haemastaticks. <a href="https://www.britannica.com/biography/Stephen-Hales" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1733</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Lymphatics may bud from veins</h3><p>Studying pig embryos, Florence Sabin proposes that the lymphatic system arises from the veins. <a href="https://doi.org/10.1002/aja.1000010310" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1902</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Nobel Prize for vascular suture</h3><p>Alexis Carrel is honoured for his work on suturing blood vessels and transplanting vessels and organs. <a href="https://www.nobelprize.org/prizes/medicine/1912/carrel/facts/" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1912</b></div>
+          </li>
+          <li class="tl-item f down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Nobel Prize for capillary regulation</h3><p>August Krogh is honoured for discovering how capillaries open and close to match blood flow to the needs of the tissue. <a href="https://www.nobelprize.org/prizes/medicine/1920/krogh/facts/" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1920</b></div>
+          </li>
+          <li class="tl-item u">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Uppsala</span><h3>Blood flows more easily in narrow vessels</h3><p>Robin Fåhræus and Torsten Lindqvist at Uppsala show that the apparent viscosity of blood falls in very narrow tubes, now called the Fåhræus–Lindqvist effect. <a href="https://doi.org/10.1152/ajplegacy.1931.96.3.562" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1931</b></div>
+          </li>
+          <li class="tl-item u down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Uppsala</span><h3>Tiselius separates the serum proteins</h3><p>Arne Tiselius uses electrophoresis to separate blood serum into albumin and alpha, beta and gamma globulins, work recognised by the 1948 Nobel Prize in Chemistry. <a href="https://www.uu.se/en/about-uu/history/nobel-prizes/arne-tiselius" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1937</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Tumours need new vessels</h3><p>Judah Folkman argues that tumour growth depends on angiogenesis, and that blocking it could be a treatment. <a href="https://doi.org/10.1056/NEJM197111182852108" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1971</b></div>
+          </li>
+          <li class="tl-item u down">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Uppsala</span><h3>PDGF is purified in Uppsala</h3><p>Carl-Henrik Heldin, Bengt Westermark and Åke Wasteson purify platelet-derived growth factor from human platelets. <a href="https://doi.org/10.1073/pnas.76.8.3722" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1979</b></div>
+          </li>
+          <li class="tl-item f">
+            <div class="tl-card" tabindex="0"><span class="tl-tag">Field</span><h3>Tumours make vessels leak</h3><p>Donald Senger, Harold Dvorak and colleagues show that tumour cells secrete a protein that makes small blood vessels leaky. <a href="https://doi.org/10.1126/science.6823562" target="_blank" rel="noopener">Source</a></p></div>
+            <div class="tl-mark"><i></i><b>1983</b></div>
           </li>
           <li class="tl-item u down">
             <div class="tl-card" tabindex="0"><span class="tl-tag">Uppsala</span><h3>The human PDGF β-receptor is cloned</h3><p>Lena Claesson-Welsh and colleagues at the Ludwig Institute in Uppsala clone the receptor; the α-receptor follows in 1989. <a href="https://doi.org/10.1128/mcb.8.8.3476-3486.1988" target="_blank" rel="noopener">Source</a></p></div>
@@ -1414,6 +1489,7 @@
     </div>
   </template>
 
-  <script src="assets/js/main.js?v=20261128f"></script>
+  <script src="assets/js/main.js?v=20261130c"></script>
+  <script src="assets/js/pace.js?v=20261130b"></script>
 </body>
 </html>

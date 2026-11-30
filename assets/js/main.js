@@ -164,8 +164,12 @@
   }
 
   /* ------------------------------------------------------------------
-     Hero: a growing vascular network (blood vessels in red, lymphatics
-     in teal) drawn on canvas, with a slow pulse travelling outward.
+     Hero: a growing vascular network drawn on canvas like a multichannel
+     fluorescence image: blood vessels (magenta), lymphatics with valves
+     (gold) and mural cells wrapping the larger blood vessels (cyan).
+     Each channel is drawn on its own layer and merged additively, so
+     overlaps mix as in a microscope composite. A slow pulse travels
+     outward once the network has grown.
      ------------------------------------------------------------------ */
   var canvas = document.getElementById('network');
   if (canvas && canvas.getContext) network(canvas);
@@ -174,21 +178,27 @@
     var ctx = canvas.getContext('2d');
     var base = document.createElement('canvas');
     var bctx = base.getContext('2d');
+    var layer = document.createElement('canvas'); // one channel at a time
+    var lctx = layer.getContext('2d');
     var W = 0, H = 0, DPR = 1, segs = [], maxT = 1;
     var start = 0, raf = 0, visible = true, grown = false;
     var GROW = 3600; // ms
-    var seed = 7;
+    var seed = 7, seed2 = 11;
     function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     function r(a, b) { return a + rnd() * (b - a); }
+    // Separate stream for channel details, so the network keeps its shape.
+    function rnd2() { seed2 = (seed2 * 16807) % 2147483647; return (seed2 - 1) / 2147483646; }
+    function q(a, b) { return a + rnd2() * (b - a); }
 
     var COL = [
       { core: 'rgba(226, 78, 160, A)', glow: 'rgba(255, 170, 220, A)' },
-      { core: 'rgba(240, 180, 60, A)', glow: 'rgba(255, 228, 150, A)' }
+      { core: 'rgba(240, 180, 60, A)', glow: 'rgba(255, 228, 150, A)' },
+      { core: 'rgba(84, 196, 232, A)', glow: 'rgba(170, 230, 255, A)' }
     ];
     function col(kind, part, a) { return COL[kind][part].replace('A', a.toFixed(3)); }
 
     function build() {
-      seed = 7;
+      seed = 7; seed2 = 11;
       segs = [];
       var roots = [];
       var n = Math.max(3, Math.round(W / 380));
@@ -201,24 +211,31 @@
       for (i = 0; i < m; i++) {
         roots.push({ x: W * (0.42 + 0.58 * (i + r(0.1, 0.9)) / m), y: -12, a: Math.PI / 2 + r(-0.5, 0.5), w: r(3.5, 5), kind: 1 });
       }
-      var stack = roots.map(function (p) { return { x: p.x, y: p.y, a: p.a, w: p.w, kind: p.kind, t: 0 }; });
+      // Roughly every other blood vessel trunk is an artery, wrapped in mural cells.
+      var stack = roots.map(function (p) {
+        return { x: p.x, y: p.y, a: p.a, w: p.w, kind: p.kind, t: 0, m: !p.kind && rnd2() < 0.6, v: q(10, 50) };
+      });
       var limit = Math.min(4200, Math.round(W * H / 260));
       while (stack.length && segs.length < limit) {
         var p = stack.shift();
         var len = r(12, 22);
         var a = p.a + r(-0.32, 0.32);
         var x2 = p.x + Math.cos(a) * len, y2 = p.y + Math.sin(a) * len;
-        segs.push({ x1: p.x, y1: p.y, x2: x2, y2: y2, w: p.w, kind: p.kind, t: p.t });
+        var seg = { x1: p.x, y1: p.y, x2: x2, y2: y2, a: a, w: p.w, kind: p.kind, t: p.t, m: p.m && p.w > 2.6, valve: false };
+        // Collecting lymphatics carry a valve every few vessel diameters.
+        var v = p.v - len;
+        if (p.kind && p.w > 1.9 && v <= 0) { seg.valve = true; v = q(60, 105); }
+        segs.push(seg);
         if (x2 < -30 || x2 > W + 30 || y2 < -30 || y2 > H + 30) continue;
         var w = p.w * (p.kind ? 0.982 : 0.986);
         if (w < 0.55) continue;
         var t = p.t + len;
         if (rnd() < (p.kind ? 0.10 : 0.085)) {
           var s = rnd() < 0.5 ? 1 : -1;
-          stack.push({ x: x2, y: y2, a: a + s * r(0.55, 1.05), w: w * 0.7, kind: p.kind, t: t });
-          stack.push({ x: x2, y: y2, a: a - s * r(0.08, 0.3), w: w * 0.88, kind: p.kind, t: t });
+          stack.push({ x: x2, y: y2, a: a + s * r(0.55, 1.05), w: w * 0.7, kind: p.kind, t: t, m: seg.m && rnd2() < 0.5, v: q(20, 70) });
+          stack.push({ x: x2, y: y2, a: a - s * r(0.08, 0.3), w: w * 0.88, kind: p.kind, t: t, m: seg.m, v: v });
         } else {
-          stack.push({ x: x2, y: y2, a: a, w: w, kind: p.kind, t: t });
+          stack.push({ x: x2, y: y2, a: a, w: w, kind: p.kind, t: t, m: seg.m, v: v });
         }
       }
       maxT = 1;
@@ -231,16 +248,75 @@
       c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2); c.stroke();
     }
 
-    function drawBase(limitT) {
-      bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      bctx.clearRect(0, 0, W, H);
-      bctx.lineCap = 'round';
-      for (var i = 0; i < segs.length; i++) {
-        var s = segs[i];
-        if (s.t > limitT) continue;
-        var a = s.kind ? 0.5 : 0.62;
-        stroke(bctx, s, col(s.kind, 'core', a * (0.55 + 0.45 * Math.min(1, s.w / 4))));
+    // A lymphatic valve: the vessel widens into a sinus, and two leaflets
+    // run from the wall towards the centre, pointing downstream (towards
+    // the collecting trunk, i.e. back along the direction of growth).
+    function valve(c, s) {
+      var ux = Math.cos(s.a), uy = Math.sin(s.a), nx = -uy, ny = ux;
+      var w = Math.max(s.w, 3.4), cx = s.x2 - ux * w * 0.4, cy = s.y2 - uy * w * 0.4;
+      c.fillStyle = col(1, 'core', 0.42);
+      c.beginPath();
+      c.ellipse(cx, cy, w * 1.25, w * 0.95, s.a, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = col(1, 'glow', 0.95);
+      c.lineWidth = Math.max(0.9, w * 0.26);
+      c.lineCap = 'round';
+      c.beginPath();
+      for (var k = -1; k <= 1; k += 2) {
+        c.moveTo(cx + ux * w * 0.75 + k * nx * w * 0.78, cy + uy * w * 0.75 + k * ny * w * 0.78);
+        c.quadraticCurveTo(cx + k * nx * w * 0.55, cy + k * ny * w * 0.55,
+          cx - ux * w * 0.55 + k * nx * w * 0.1, cy - uy * w * 0.55 + k * ny * w * 0.1);
       }
+      c.stroke();
+    }
+
+    // Draw one channel onto the layer, then add it to the merged image.
+    function channel(kind, limitT) {
+      lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      lctx.clearRect(0, 0, W, H);
+      var i, s;
+      if (kind === 2) {
+        // Mural cells: rings around the vessel, slightly wider than it and
+        // set a little off-centre, so they only partly overlap the vessel.
+        lctx.lineCap = 'butt';
+        for (i = 0; i < segs.length; i++) {
+          s = segs[i];
+          if (!s.m || s.t > limitT) continue;
+          var off = s.w * 0.18, ox = -Math.sin(s.a) * off, oy = Math.cos(s.a) * off;
+          lctx.setLineDash([1.7, 1.5]);
+          lctx.lineDashOffset = -s.t;
+          lctx.strokeStyle = col(2, 'core', 0.4 * Math.min(1, s.w / 5 + 0.3));
+          lctx.lineWidth = s.w * 1.35;
+          lctx.beginPath(); lctx.moveTo(s.x1 + ox, s.y1 + oy); lctx.lineTo(s.x2 + ox, s.y2 + oy); lctx.stroke();
+        }
+        lctx.setLineDash([]);
+      } else {
+        lctx.lineCap = 'round';
+        var a0 = kind ? 0.5 : 0.62;
+        for (i = 0; i < segs.length; i++) {
+          s = segs[i];
+          if (s.kind !== kind || s.t > limitT) continue;
+          stroke(lctx, s, col(kind, 'core', a0 * (0.55 + 0.45 * Math.min(1, s.w / 4))));
+        }
+        if (kind === 1) {
+          for (i = 0; i < segs.length; i++) {
+            s = segs[i];
+            if (s.valve && s.t + 20 <= limitT) valve(lctx, s);
+          }
+        }
+      }
+      bctx.drawImage(layer, 0, 0);
+    }
+
+    function drawBase(limitT) {
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.globalCompositeOperation = 'source-over';
+      bctx.clearRect(0, 0, base.width, base.height);
+      bctx.globalCompositeOperation = 'lighter';
+      channel(0, limitT);
+      channel(2, limitT);
+      channel(1, limitT);
+      bctx.globalCompositeOperation = 'source-over';
     }
 
     function resize() {
@@ -248,8 +324,8 @@
       W = Math.max(1, Math.round(rect.width));
       H = Math.max(1, Math.round(rect.height));
       DPR = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = base.width = W * DPR;
-      canvas.height = base.height = H * DPR;
+      canvas.width = base.width = layer.width = W * DPR;
+      canvas.height = base.height = layer.height = H * DPR;
       build();
       if (grown || reduceMotion) { grown = true; drawBase(Infinity); }
       paint(performance.now());
@@ -335,6 +411,37 @@
       li.addEventListener('click', function () { show(li); });
     });
     show(items[items.length - 1]);
+
+    // Show or hide the Uppsala and field events. Visible events alternate
+    // above and below the axis whatever the filter.
+    var toggles = Array.prototype.slice.call(document.querySelectorAll('.tl-legend [data-tl]'));
+    var layout = function () {
+      var on = {};
+      toggles.forEach(function (b) { on[b.getAttribute('data-tl')] = b.getAttribute('aria-pressed') === 'true'; });
+      var k = 0, last = null, current = null;
+      items.forEach(function (li) {
+        var vis = li.classList.contains('u') ? on.u !== false : on.f !== false;
+        li.hidden = !vis;
+        if (!vis) return;
+        li.classList.toggle('down', k++ % 2 === 1);
+        last = li;
+        if (li.classList.contains('on')) current = li;
+      });
+      if (!current) show(last);
+      updateNav();
+    };
+    toggles.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pressed = b.getAttribute('aria-pressed') === 'true';
+        // Keep at least one category on: switching off the last one shows the other.
+        var others = toggles.filter(function (o) { return o !== b && o.getAttribute('aria-pressed') === 'true'; });
+        if (pressed && !others.length) toggles.forEach(function (o) { if (o !== b) o.setAttribute('aria-pressed', 'true'); });
+        b.setAttribute('aria-pressed', String(!pressed));
+        layout();
+      });
+    });
+    layout();
+
     var down = false, x0 = 0, s0 = 0, moved = false;
     tl.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = tl.scrollLeft; });
     window.addEventListener('pointermove', function (e) {

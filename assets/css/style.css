@@ -184,7 +184,7 @@ ul { padding-left: 1.2em; }
 /* ------------------------------------------------------------------
    Sections
    ------------------------------------------------------------------ */
-.band { padding: clamp(64px, 9vw, 112px) 0; }
+.band { padding: clamp(140px, 20vw, 280px) 0; }
 .band.white { background: var(--white); }
 .band.tint { background: var(--tint); }
 .band.dark { background: var(--ink); color: #dfe6f0; }
@@ -524,7 +524,7 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 }
 
 /* Timeline, compact: titles on the track, one shared detail line below */
-#timeline { padding: clamp(44px, 5vw, 64px) 0 clamp(36px, 4vw, 52px); }
+#timeline { padding: clamp(120px, 16vw, 220px) 0 clamp(110px, 15vw, 200px); }
 #timeline h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-bottom: 0; }
 .tl-scroll { --step: 138px; --card: 236px; --half: 94px; padding-top: 6px; padding-bottom: 12px; }
 .tl-card { padding: 9px 12px 10px; margin-bottom: 12px; cursor: pointer; border-radius: 10px; transition: box-shadow .2s ease, border-color .2s ease, background .2s ease; outline-offset: 2px; }
@@ -542,3 +542,20 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .tl-detail .when { color: var(--muted); font-size: 0.82rem; display: block; margin-bottom: 2px; }
 .tl-detail a { white-space: nowrap; }
 @media (max-width: 700px) { .tl-scroll { --step: 128px; --card: 216px; --half: 96px; } .tl-detail { min-height: 7.5em; } }
+/* Timeline filter: the legend doubles as show/hide toggles */
+.tl-legend { gap: 8px; }
+.tl-legend button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px;
+  font: inherit; font-size: 0.86rem; color: var(--text); background: var(--white);
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.tl-legend button:hover { border-color: var(--ink); }
+.tl-legend button i { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); border: 1.5px solid var(--ink); display: inline-block; transition: background .2s; }
+.tl-legend button.u i { background: var(--blood); border-color: var(--blood); }
+.tl-legend button[aria-pressed="false"] { color: var(--muted); background: transparent; }
+.tl-legend button[aria-pressed="false"] i { background: transparent; }
+.tl-legend button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tl-legend { flex-wrap: wrap; }
+.tl-legend button { white-space: nowrap; }
+@media (max-width: 700px) { .tl-legend button { font-size: 0.8rem; padding: 5px 10px 5px 9px; } }
