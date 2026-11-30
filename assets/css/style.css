@@ -691,3 +691,20 @@ a.pub:hover { border-color: var(--ink); box-shadow: var(--shadow); color: inheri
 .spk-next p { margin: 2px 0 0; font-size: 0.94rem; color: var(--muted); }
 .spk-next .when { color: var(--ink); font-weight: 600; margin-top: 8px; }
 .spk-next .what { color: var(--text); font-style: italic; margin-top: 8px; }
+
+/* Career forms (Training and careers) */
+.forms { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(32px, 5vw, 56px); border-top: 1px solid var(--line); }
+.forms-head { max-width: 52em; margin-bottom: clamp(20px, 3vw, 32px); }
+.forms-head h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); margin: 4px 0 8px; }
+.forms-head p { margin: 0; color: var(--muted); }
+.forms-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.form-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.form-card h4 { font-size: 1.02rem; margin: 0; }
+.form-card p { margin: 0; font-size: 0.92rem; color: var(--muted); flex: 1; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.form-actions .btn { padding: 9px 16px; font-size: 0.88rem; }
+.form-actions .btn small { font: 400 0.78rem var(--font-body); color: var(--muted); }
+.form-sub { font-size: 0.86rem; color: var(--muted); text-underline-offset: 3px; }
+.form-sub:hover { color: var(--blood-deep); }
+.forms-note { margin: 16px 0 0; max-width: 62em; font-size: 0.88rem; color: var(--muted); }
+@media (max-width: 900px) { .forms-grid { grid-template-columns: 1fr; } }
