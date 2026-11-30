@@ -380,56 +380,102 @@
   }
 
   /* ------------------------------------------------------------------
-     Timeline: arrow buttons and drag to scroll
+     Timeline: a snake of rows (left to right, then right to left) joined
+     by a line that turns at the ends. By default only the key events show.
      ------------------------------------------------------------------ */
-  var tl = document.querySelector('.tl-scroll');
-  if (tl) {
-    var prev = document.querySelector('.tl-prev'), next = document.querySelector('.tl-next');
-    var updateNav = function () {
-      if (!prev || !next) return;
-      prev.disabled = tl.scrollLeft < 4;
-      next.disabled = tl.scrollLeft > tl.scrollWidth - tl.clientWidth - 4;
-    };
-    var by = function (dir) { tl.scrollBy({ left: dir * Math.max(352, tl.clientWidth * 0.6), behavior: reduceMotion ? 'auto' : 'smooth' }); };
-    if (prev) prev.addEventListener('click', function () { by(-1); });
-    if (next) next.addEventListener('click', function () { by(1); });
-    tl.addEventListener('scroll', updateNav, { passive: true });
-    window.addEventListener('resize', updateNav);
-    updateNav();
-    var detail = document.querySelector('.tl-detail');
-    var items = Array.prototype.slice.call(tl.querySelectorAll('.tl-item'));
-    var show = function (li) {
-      if (!detail || !li) return;
-      items.forEach(function (x) { x.classList.toggle('on', x === li); });
-      detail.classList.toggle('u', li.classList.contains('u'));
-      detail.innerHTML = '<span class="when">' + li.querySelector('.tl-mark b').textContent + ' · ' + li.querySelector('.tl-tag').textContent +
-        '</span><b>' + li.querySelector('h3').innerHTML + '.</b> ' + li.querySelector('p').innerHTML;
-    };
-    items.forEach(function (li) {
-      li.addEventListener('mouseenter', function () { show(li); });
-      li.querySelector('.tl-card').addEventListener('focus', function () { show(li); });
-      li.addEventListener('click', function () { show(li); });
-    });
-    show(items[items.length - 1]);
-
-    // Show or hide the Uppsala and field events. Visible events alternate
-    // above and below the axis whatever the filter.
+  var tlWrap = document.querySelector('.tl-wrap');
+  if (tlWrap) {
+    var ol = tlWrap.querySelector('.tl');
+    var items = Array.prototype.slice.call(ol.querySelectorAll('.tl-item'));
     var toggles = Array.prototype.slice.call(document.querySelectorAll('.tl-legend [data-tl]'));
+    var more = document.querySelector('.tl-more');
+    var expanded = false, pinned = null;
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'tl-line');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<defs><linearGradient id="tl-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#b02a78"/><stop offset="1" stop-color="#e0a325"/></linearGradient></defs><path d=""/>';
+    tlWrap.insertBefore(svg, ol);
+    var pathEl = svg.querySelector('path'), grad = svg.querySelector('linearGradient');
+
+    var columns = function () {
+      var pad = parseFloat(window.getComputedStyle(ol).paddingLeft) || 0;
+      var inner = ol.clientWidth - 2 * pad, min = window.innerWidth <= 700 ? 120 : 176, gap = 16;
+      return Math.max(2, Math.min(5, Math.floor((inner + gap) / (min + gap))));
+    };
+
+    // The line passes through every visible dot in order, and turns outside the cards at each end of a row.
+    var draw = function () {
+      var vis = items.filter(function (li) { return !li.hidden; });
+      var wr = tlWrap.getBoundingClientRect();
+      var W = tlWrap.clientWidth, H = tlWrap.clientHeight;
+      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      grad.setAttribute('y2', H);
+      if (!vis.length) { pathEl.setAttribute('d', ''); return; }
+      var pad = parseFloat(window.getComputedStyle(ol).paddingLeft) || 0;
+      var xl = pad / 2, xr = W - pad / 2, R = Math.max(6, Math.min(14, pad / 2 - 2));
+      var rows = [];
+      vis.forEach(function (li) {
+        var r = li.querySelector('.tl-mark i').getBoundingClientRect();
+        var row = parseInt(li.style.gridRow, 10) - 1;
+        (rows[row] = rows[row] || []).push({ x: r.left + r.width / 2 - wr.left, y: r.top + r.height / 2 - wr.top });
+      });
+      var d = '', n = rows.length;
+      rows.forEach(function (pts, r) {
+        var right = r % 2 === 0, y = pts[0].y;
+        if (r === 0) d += 'M' + (pts[0].x - 18).toFixed(1) + ' ' + y.toFixed(1);
+        if (r < n - 1) {
+          var y2 = rows[r + 1][0].y, xe = right ? xr : xl, s = right ? 1 : 0, k = right ? -R : R;
+          d += 'H' + (xe + k).toFixed(1) + 'A' + R + ' ' + R + ' 0 0 ' + s + ' ' + xe.toFixed(1) + ' ' + (y + R).toFixed(1) +
+               'V' + (y2 - R).toFixed(1) + 'A' + R + ' ' + R + ' 0 0 ' + s + ' ' + (xe + k).toFixed(1) + ' ' + y2.toFixed(1);
+        } else {
+          d += 'H' + (pts[pts.length - 1].x + (right ? 18 : -18)).toFixed(1);
+        }
+      });
+      pathEl.setAttribute('d', d);
+    };
+
     var layout = function () {
       var on = {};
       toggles.forEach(function (b) { on[b.getAttribute('data-tl')] = b.getAttribute('aria-pressed') === 'true'; });
-      var k = 0, last = null, current = null;
-      items.forEach(function (li) {
-        var vis = li.classList.contains('u') ? on.u !== false : on.f !== false;
-        li.hidden = !vis;
-        if (!vis) return;
-        li.classList.toggle('down', k++ % 2 === 1);
-        last = li;
-        if (li.classList.contains('on')) current = li;
+      var pool = items.filter(function (li) { return li.classList.contains('u') ? on.u !== false : on.f !== false; });
+      var keys = pool.filter(function (li) { return li.classList.contains('key'); });
+      var show = expanded || !keys.length ? pool : keys;
+      items.forEach(function (li) { li.hidden = show.indexOf(li) < 0; });
+      var cols = columns();
+      ol.style.setProperty('--cols', cols);
+      show.forEach(function (li, k) {
+        var row = Math.floor(k / cols), c = k % cols;
+        var col = row % 2 === 0 ? c + 1 : cols - c;
+        li.style.gridRow = row + 1;
+        li.style.gridColumn = col;
+        li.classList.toggle('edge-l', col === 1);
+        li.classList.toggle('edge-r', col === cols);
       });
-      if (!current) show(last);
-      updateNav();
+      if (more) {
+        more.hidden = keys.length >= pool.length || !keys.length;
+        more.setAttribute('aria-expanded', String(expanded));
+        more.textContent = expanded ? 'Show fewer events' : 'Show all ' + pool.length + ' events';
+      }
+      draw();
     };
+
+    var setOn = function (li) { items.forEach(function (x) { x.classList.toggle('on', x === li); }); };
+    items.forEach(function (li) {
+      li.addEventListener('mouseenter', function () { if (!pinned) setOn(li); });
+      li.addEventListener('mouseleave', function () { if (!pinned) setOn(null); });
+      li.addEventListener('focusin', function () { setOn(li); });
+      li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget) && pinned !== li) setOn(null); });
+      li.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        pinned = pinned === li ? null : li;
+        setOn(pinned);
+      });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.tl-item')) { pinned = null; setOn(null); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { pinned = null; setOn(null); } });
+
     toggles.forEach(function (b) {
       b.addEventListener('click', function () {
         var pressed = b.getAttribute('aria-pressed') === 'true';
@@ -437,21 +483,100 @@
         var others = toggles.filter(function (o) { return o !== b && o.getAttribute('aria-pressed') === 'true'; });
         if (pressed && !others.length) toggles.forEach(function (o) { if (o !== b) o.setAttribute('aria-pressed', 'true'); });
         b.setAttribute('aria-pressed', String(!pressed));
+        pinned = null; setOn(null);
         layout();
       });
     });
-    layout();
+    if (more) more.addEventListener('click', function () { expanded = !expanded; pinned = null; setOn(null); layout(); });
 
-    var down = false, x0 = 0, s0 = 0, moved = false;
-    tl.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = tl.scrollLeft; });
-    window.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      if (Math.abs(e.clientX - x0) > 4) { moved = true; tl.classList.add('dragging'); }
-      tl.scrollLeft = s0 - (e.clientX - x0);
-    });
-    window.addEventListener('pointerup', function () { down = false; tl.classList.remove('dragging'); });
-    tl.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+    var queued = false;
+    var relayout = function () { if (queued) return; queued = true; window.requestAnimationFrame(function () { queued = false; layout(); }); };
+    window.addEventListener('resize', relayout);
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(ol);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    layout();
   }
+
+  /* ------------------------------------------------------------------
+     Invited speakers: pick a city on the map to see who visited from there
+     ------------------------------------------------------------------ */
+  (function () {
+    var map = document.querySelector('.spk-map');
+    var panel = document.getElementById('spk-panel');
+    if (!map || !panel) return;
+    var cities = Array.prototype.slice.call(map.querySelectorAll('.spk-city'));
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.spk-all li[data-city]'));
+    var first = panel.innerHTML;
+    function pick(c) {
+      cities.forEach(function (x) { x.classList.toggle('on', x === c); });
+      var id = c.getAttribute('data-city');
+      var list = rows.filter(function (li) { return li.getAttribute('data-city') === id; });
+      panel.innerHTML = '<h4>' + c.getAttribute('data-name') + '</h4><ul>' + list.map(function (li) {
+        return '<li><b>' + li.querySelector('.n').innerHTML + '</b> <em>' + li.getAttribute('data-year') + '</em><span>' + li.querySelector('.a').innerHTML + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    cities.forEach(function (c) {
+      c.addEventListener('mouseenter', function () { pick(c); });
+      c.addEventListener('click', function () { pick(c); });
+      c.addEventListener('focus', function () { pick(c); });
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(c); } });
+    });
+    map.addEventListener('mouseleave', function () {
+      if (!map.querySelector('.spk-city:focus')) { cities.forEach(function (x) { x.classList.remove('on'); }); panel.innerHTML = first; }
+    });
+  })();
+
+  /* ------------------------------------------------------------------
+     Publications dropdown: the list is fetched when the dropdown is first
+     opened, then searched and filtered by group in the page
+     ------------------------------------------------------------------ */
+  (function () {
+    var box = document.querySelector('.pubs-all[data-src]');
+    if (!box) return;
+    var body = box.querySelector('.pubs-body');
+    var loaded = false;
+    var plain = function (t) { return t.normalize ? t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : t.toLowerCase(); };
+
+    function wire() {
+      var sel = body.querySelector('select'), q = body.querySelector('#pubs-q');
+      var items = Array.prototype.slice.call(body.querySelectorAll('li[data-groups]'));
+      var heads = Array.prototype.slice.call(body.querySelectorAll('h4'));
+      var count = body.querySelector('.count'), empty = body.querySelector('.pubs-empty');
+      var text = items.map(function (li) { return plain(li.textContent); });
+      var timer = 0;
+      function apply() {
+        var g = sel ? sel.value : '', terms = q ? plain(q.value).split(/\s+/).filter(Boolean) : [], n = 0;
+        items.forEach(function (li, i) {
+          var show = (!g || (' ' + li.getAttribute('data-groups') + ' ').indexOf(' ' + g + ' ') > -1) &&
+            terms.every(function (t) { return text[i].indexOf(t) > -1; });
+          li.hidden = !show;
+          if (show) n++;
+        });
+        heads.forEach(function (h) {
+          var ol = h.nextElementSibling;
+          h.hidden = ol.hidden = !ol.querySelector('li:not([hidden])');
+        });
+        if (count) count.textContent = n + (n === 1 ? ' paper' : ' papers');
+        if (empty) empty.hidden = n > 0;
+      }
+      if (sel) sel.addEventListener('change', apply);
+      if (q) q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(apply, 120); });
+    }
+
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      fetch(box.getAttribute('data-src'))
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (h) { body.innerHTML = h; wire(); })
+        .catch(function () {
+          loaded = false;
+          body.innerHTML = '<p class="pubs-note">The list could not be loaded. Each group\'s own publications are in its profile above.</p>';
+        });
+    }
+    box.addEventListener('toggle', function () { if (box.open) load(); });
+    if (box.open) load();
+  })();
 
   /* Year in footer */
   var y = document.getElementById('year');
